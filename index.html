@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bhavya Goswami — builds things end to end</title>
+<meta name="description" content="Native Android apps in Kotlin, local ML tools in Python, and small web things. Ambitious ideas built with simple systems.">
+<meta name="theme-color" content="#050505">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bhavya Goswami — builds things end to end">
+<meta property="og:description" content="Native Android apps in Kotlin, local ML tools in Python, and small web things.">
+<meta property="og:image" content="https://bhavya-goswami.github.io/assets/profile-hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bhavya Goswami — builds things end to end">
+<meta name="twitter:description" content="Native Android apps in Kotlin, local ML tools in Python, and small web things.">
+<meta name="twitter:image" content="https://bhavya-goswami.github.io/assets/profile-hero.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050505'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' fill='%23ece9e4' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050505; --panel:#101010; --text:#ece9e4; --muted:#9c968d; --faint:#857f76;
+    --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.16);
+    --mangaflow:#a78bfa; --tsuki:#ff4d6d; --paper:#ffb454; --model:#ff3b30;
+    --ping:#3ddc97; --focus:#e8c15a;
+    --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:4px}
+  ::selection{background:var(--text);color:var(--bg)}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px 96px}
+  .livedot{display:inline-block;vertical-align:1px;width:6px;height:6px;border-radius:50%;background:#3ddc97;flex:none;animation:pulse 2.4s var(--ease) infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.35)}70%{box-shadow:0 0 0 7px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+
+  /* Header: name, live IST clock, GitHub, sound switch */
+  header{display:flex;align-items:center;gap:16px;padding:22px 0 20px;border-bottom:1px solid var(--line)}
+  .name{font-family:var(--serif);font-size:21px;letter-spacing:.01em;margin-right:auto;padding-bottom:2px;
+    background:linear-gradient(currentColor,currentColor) left bottom / 0% 1px no-repeat;transition:background-size .45s var(--ease)}
+  .name:hover{background-size:100% 1px}
+  .name span{color:var(--faint)}
+  .clock{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+  .clock b{font-weight:500;color:var(--text)}
+  .hbtn{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;color:var(--muted);
+    background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;will-change:transform;
+    transition:color .25s var(--ease),border-color .25s var(--ease),transform .2s var(--ease)}
+  .hbtn:hover{color:var(--text);border-color:var(--line-strong)}
+  .hbtn svg{width:13px;height:13px;flex:none}
+
+  /* Intro */
+  .intro{padding:64px 0 54px;max-width:760px}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5.2vw,52px);line-height:1.13;letter-spacing:.002em;margin:0 0 20px;text-wrap:balance}
+  h1 em{font-style:italic;color:#cfc9bf}
+  .sub{color:var(--muted);font-size:16px;max-width:560px;margin:0}
+
+  /* Section headings: serif, sentence case — deliberately unlike both references' micro-labels */
+  h2{font-family:var(--serif);font-weight:400;font-size:27px;margin:0 0 6px}
+  .lede{color:var(--faint);font-size:14px;margin:0 0 22px}
+
+  /* Work index: rows answer hover with a thumbnail lift and arrow */
+  .row{display:flex;align-items:center;gap:18px;padding:17px 10px;margin:0 -10px;border-top:1px solid var(--line);
+    border-radius:10px;position:relative;transition:background .3s var(--ease)}
+  .row:last-child{border-bottom:1px solid var(--line)}
+  /* Cursor spotlight rides under the row content, following --mx/--my set by JS. */
+  .row::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s var(--ease);
+    background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.05),transparent 65%)}
+  .row:hover::before,.row:focus-visible::before{opacity:1}
+  .row>*{position:relative;z-index:1}
+  .row:hover,.row:focus-visible{background:var(--panel)}
+  .thumb{width:62px;height:44px;flex:none;border-radius:6px;overflow:hidden;background:var(--panel);
+    border:1px solid var(--line);display:grid;place-items:center;will-change:transform;
+    transition:transform .3s var(--ease),border-color .35s var(--ease)}
+  .row:hover .thumb{transform:translateY(-2px) rotate(-1deg);border-color:var(--line-strong)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s var(--ease)}
+  .row:hover .thumb img,.row:focus-visible .thumb img{transform:scale(1.1)}
+  .thumb .init{font-family:var(--serif);font-style:italic;font-size:22px}
+  .dot{width:7px;height:7px;border-radius:50%;flex:none;transition:transform .3s var(--ease)}
+  .row:hover .dot,.row:focus-visible .dot{transform:scale(1.45)}
+  .who{min-width:0;margin-right:auto;transition:transform .35s var(--ease)}
+  .row:hover .who,.row:focus-visible .who{transform:translateX(3px)}
+  .who .t{font-size:16.5px;font-weight:550;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .who .d{color:var(--muted);font-size:14px;margin-top:2px;max-width:680px}
+  .tags{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap;text-align:right;transition:color .3s var(--ease)}
+  .row:hover .tags,.row:focus-visible .tags{color:var(--muted)}
+  .arrow{width:15px;height:15px;flex:none;color:var(--faint);opacity:0;transform:translate(-4px,4px);
+    transition:opacity .3s var(--ease),transform .3s var(--ease)}
+  .row:hover .arrow,.row:focus-visible .arrow{opacity:1;transform:none;color:var(--text)}
+
+  /* Screenshots: greyscale until hovered, MangaFlow spans both columns */
+  .shots{margin-top:72px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .shot{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--panel);
+    position:relative;will-change:transform;transition:transform .35s var(--ease)}
+  /* Moving glare that follows the pointer across a screenshot card. */
+  .glare{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s var(--ease);
+    background:radial-gradient(440px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.13),transparent 60%)}
+  .shot:hover .glare{opacity:1}
+  .grid .wide{grid-column:1/-1}
+  /* 2/1 matches the 2400x1200 repo heroes, so their type is never cropped. */
+  .shot img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;
+    filter:grayscale(.55) brightness(.82);transition:filter .5s var(--ease),transform .6s var(--ease)}
+  .shot:hover img,.shot:focus-visible img{filter:none;transform:scale(1.055) translate(calc(var(--px,0)*-10px),calc(var(--py,0)*-10px))}
+  .cap{display:flex;justify-content:space-between;gap:12px;padding:11px 2px 0;font-size:13px;color:var(--muted)}
+  .cap b{font-weight:550;color:var(--text)}
+  .cap span{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right}
+
+  /* Also line + footer */
+  .also{margin-top:64px;padding-top:26px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;max-width:640px}
+  .also a{color:var(--text);border-bottom:1px solid var(--line-strong);transition:border-color .25s}
+  .also a:hover{border-color:var(--text)}
+  footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:22px;border-top:1px solid var(--line)}
+  .foot-note{margin-right:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+  .copy-btn{position:relative}
+
+  /* One orchestrated entrance, only when JS is alive to reveal it */
+  .js .reveal{opacity:0;transform:translateY(12px);filter:blur(6px);transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease)}
+  .js .reveal.in{opacity:1;transform:none;filter:none}
+  /* Headline words rise in stagger once the intro section is revealed. */
+  .js .w{display:inline-block;opacity:0;transform:translateY(.32em);transition:opacity .55s var(--ease),transform .55s var(--ease);transition-delay:var(--d,0ms)}
+  .js .intro.in .w{opacity:1;transform:none}
+  /* Project detail page: a full-screen layer the clicked picture grows into (FLIP). */
+  [hidden]{display:none!important}
+  body.locked{overflow:hidden}
+  .detail{position:fixed;inset:0;z-index:120;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+  .detail[hidden]{display:none}
+  .dwrap{max-width:1120px;margin:0 auto;padding:22px 24px 72px;transition:opacity .22s var(--ease),transform .22s var(--ease)}
+  .detail.swap .dwrap{opacity:0;transform:translateY(10px)}
+  .dtop{display:flex;align-items:center;gap:12px;padding:14px 0 16px;margin-bottom:26px;position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .dtags{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .dhero{aspect-ratio:2/1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--panel);position:relative}
+  .dhero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .dtile{position:absolute;inset:0;display:grid;place-items:center;
+    background:radial-gradient(circle at 28% 18%,color-mix(in srgb,var(--accent,#fff) 24%,transparent),transparent 58%),var(--panel)}
+  .dtile img{position:static;width:min(190px,42%);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+  .dtile span{font-family:var(--serif);font-style:italic;font-size:clamp(96px,20vw,190px);line-height:1;color:var(--accent,#ece9e4)}
+  .flip-clone{position:fixed;z-index:200;overflow:hidden;pointer-events:none;background:var(--panel);margin:0}
+  .flip-clone img{position:absolute;max-width:none;display:block}
+  .detail:focus{outline:none}
+  .detail::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease;
+    background:radial-gradient(62% 48% at 50% 30%,color-mix(in srgb,var(--accent,#ece9e4) 15%,transparent),transparent 70%)}
+  .detail.transitioning::before{opacity:1}
+  .dtitle{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5vw,48px);line-height:1.08;margin:28px 0 12px;display:flex;align-items:center;gap:14px}
+  .dtitle .dot{width:10px;height:10px}
+  .dtagline{color:var(--muted);font-size:17px;max-width:620px;margin:0}
+  .dcols{display:grid;grid-template-columns:1.6fr 1fr;gap:44px;margin-top:30px;align-items:start}
+  .dcols>div>p{color:#c9c4bb;margin:0}
+  .dcols h4{font-family:var(--serif);font-weight:400;font-size:23px;margin:30px 0 4px}
+  .dfeat{list-style:none;margin:0;padding:0}
+  .dfeat li{position:relative;padding:11px 0 11px 22px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+  .dfeat li::before{content:"";position:absolute;left:2px;top:20px;width:6px;height:6px;border-radius:50%;background:var(--accent,#ece9e4)}
+  .dspecs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 20px 6px}
+  .dspecs dt{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .dspecs dd{margin:3px 0 16px;font-size:14.5px}
+
+  /* Detail transition states: content hidden while the picture flies, then arriving staggered. */
+  #app{transition:opacity .18s ease}
+  .detail{transition:opacity .3s ease}
+  .dtop,.dtitle,.dtagline,.dcols,.dgal,.dprevnext{transition:opacity .32s var(--ease),transform .32s var(--ease),filter .32s var(--ease)}
+  .dhero>img{transition:opacity .25s ease}
+  .detail.transitioning .dtop,.detail.transitioning .dtitle,.detail.transitioning .dtagline,
+  .detail.transitioning .dcols,.detail.transitioning .dgal,.detail.transitioning .dprevnext{opacity:0;transform:translateY(12px);filter:blur(6px);pointer-events:none}
+  .detail.transitioning .dhero{border-color:transparent;background:transparent}
+  .detail.arriving .dtitle{transition-delay:70ms}
+  .detail.arriving .dtagline{transition-delay:140ms}
+  .detail.arriving .dcols{transition-delay:210ms}
+  .detail.arriving .dgal{transition-delay:280ms}
+  .detail.arriving .dprevnext{transition-delay:340ms}
+  /* Screenshot gallery on detail pages with a real capture: tap one to view it full-size. */
+  .dgal{margin-top:38px}
+  .dgal h4{font-family:var(--serif);font-weight:400;font-size:23px;margin:0 0 6px}
+  .dgal-row{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x proximity;scrollbar-width:thin}
+  .dgal-item{flex:0 0 auto;scroll-snap-align:start;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);cursor:zoom-in;transition:transform .3s var(--ease),border-color .3s var(--ease)}
+  .dgal-item:hover{transform:translateY(-3px);border-color:var(--line-strong)}
+  .dgal-item img{height:302px;width:auto;display:block}
+  @media (max-width:640px){ .dgal-item img{height:238px} }
+  .lightbox{position:fixed;inset:0;z-index:300;background:rgba(3,3,3,.94);display:flex;align-items:center;justify-content:center;gap:8px;padding:20px;transition:opacity .28s ease}
+  .lightbox.leaving{opacity:0;pointer-events:none}
+  @keyframes galIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .detail.arriving .dgal-item{animation:galIn .45s var(--ease) both;animation-delay:calc(140ms + var(--gi,0)*45ms)}
+  .lightbox figure{margin:0;text-align:center;min-width:0}
+  .lightbox img{max-height:82vh;max-width:min(92vw,560px);border-radius:12px;border:1px solid var(--line-strong);display:block;margin:0 auto}
+  .lightbox figcaption{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:14px}
+  .lb-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);font-size:19px;cursor:pointer;display:grid;place-items:center}
+  .lb-btn:hover{border-color:var(--text)}
+  .lb-close{position:absolute;top:18px;right:18px;width:auto;height:auto;border-radius:999px;padding:9px 16px;font-family:var(--mono);font-size:12px}
+  .dhero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.13) 50%,transparent 58%);
+    background-size:260% 100%;background-position:120% 0}
+  @keyframes sheen{0%{opacity:0;background-position:120% 0}15%{opacity:1}75%{opacity:1}100%{opacity:0;background-position:-60% 0}}
+  .detail.arriving .dhero::after{animation:sheen .9s var(--ease) both}
+  @keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .detail.arriving .dfeat li{animation:riseIn .4s var(--ease) both}
+  .detail.arriving .dfeat li:nth-child(1){animation-delay:260ms}
+  .detail.arriving .dfeat li:nth-child(2){animation-delay:320ms}
+  .detail.arriving .dfeat li:nth-child(3){animation-delay:380ms}
+  .detail.arriving .dfeat li:nth-child(4){animation-delay:440ms}
+  .detail.arriving .dfeat li:nth-child(5){animation-delay:500ms}
+  .detail.arriving .dspecs{animation:riseIn .45s var(--ease) both;animation-delay:220ms}
+  .dgal-row{user-select:none;cursor:grab}
+  .dgal-row.dragging{cursor:grabbing}
+  .dgal-item img{-webkit-user-drag:none}
+  .dprevnext{display:flex;justify-content:space-between;gap:12px;margin-top:54px;padding-top:22px;border-top:1px solid var(--line)}
+  /* Uniform row rhythm on desktop, regardless of one- or two-line descriptions. */
+  @media (min-width:641px){ .row{min-height:94px} }
+  /* Detail order: heading first, then the picture — title is above the fold, hero is the visual below it. */
+  .dwrap{display:flex;flex-direction:column}
+  .dtop{order:1}.dtitle{order:2;margin-top:4px}.dtagline{order:3}.dhero{order:4;margin-top:26px;max-height:min(44vh,400px)}
+  .dcols{order:5}.dgal{order:6}.dprevnext{order:7}
+  .dnavbtn{font-family:var(--serif);font-size:18px;padding:10px 18px}
+  @media (max-width:640px){
+    .dwrap{padding:18px 18px 60px}
+    .dcols{grid-template-columns:1fr;gap:8px}
+    .dtags{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important}
+    .js .reveal{opacity:1;transform:none;filter:none}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 18px 72px}
+    header{gap:8px}
+    .name{font-size:18px;white-space:nowrap}
+    .name span{display:none}
+    .hbtn{padding:6px 9px}
+    .hbtn .btn-label{display:none}
+    .clock{font-size:11px}
+    .clock .loc{display:none}
+    .intro{padding:44px 0 40px}
+    .row{gap:13px;padding:15px 8px;margin:0 -8px}
+    .who .d{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .tags{display:none}
+    .grid{grid-template-columns:1fr}
+    .grid .wide{grid-column:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <header>
+    <a class="name" href="#" aria-label="Bhavya Goswami — home">Bhavya Goswami <span>/ portfolio</span></a>
+    <span class="clock" title="Local time in India"><span class="livedot" aria-hidden="true"></span>&nbsp;&nbsp;<span class="loc">India&nbsp;&nbsp;</span><b id="clock">--:--:--</b>&nbsp; IST</span>
+    <a class="hbtn" href="https://github.com/Bhavya-Goswami" target="_blank" rel="noopener">GitHub
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+  </header>
+
+  <main>
+    <section class="intro reveal">
+      <h1>Bhavya Goswami builds things <em>end to end</em> — Android apps, local ML tools, and small web things.</h1>
+      <p class="sub">Native Android in Kotlin on platform Views only. Local-first Python and ML on this Mac. Ambitious ideas, built with simple systems.</p>
+    </section>
+
+    <section aria-labelledby="work-h">
+      <h2 id="work-h" class="reveal">Selected work</h2>
+      <p class="lede reveal">Six things worth showing. Everything else is on GitHub.</p>
+
+      <a class="row reveal" href="#/mangaflow" data-project="mangaflow">
+        <span class="thumb"><img src="assets/thumb-mangaflow.webp" alt="" loading="lazy"></span>
+        <span class="who"><span class="t"><span class="dot" style="background:var(--mangaflow)"></span>MangaFlow</span>
+        <span class="d">Native Android manga reader. Offline downloads, three editions: Standard, Lite, and Liquid glass.</span></span>
+        <span class="tags">Kotlin · Android</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+
+      <a class="row reveal" href="#/tsuki" data-project="tsuki">
+        <span class="thumb"><img src="assets/thumb-tsuki.webp" alt="" loading="lazy"></span>
+        <span class="who"><span class="t"><span class="dot" style="background:var(--tsuki)"></span>Tsuki</span>
+        <span class="d">Anime streaming for Android and iOS. AniList and MAL metadata, offline downloads, watch stats, a Theme Studio.</span></span>
+        <span class="tags">Expo · TypeScript</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+
+      <a class="row reveal" href="#/papervault" data-project="papervault">
+        <span class="thumb"><img src="assets/thumb-papervault.webp" alt="" loading="lazy"></span>
+        <span class="who"><span class="t"><span class="dot" style="background:var(--paper)"></span>PaperVault India</span>
+        <span class="d">Finds previous-year exam papers on official board sites at query time — CBSE, CISCE, GSEB, and NTA.</span></span>
+        <span class="tags">Python · FastAPI</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+
+      <a class="row reveal" href="#/model-studio" data-project="model-studio">
+        <span class="thumb"><img src="assets/thumb-model-studio.webp" alt="" loading="lazy"></span>
+        <span class="who"><span class="t"><span class="dot" style="background:var(--model)"></span>Model Studio</span>
+        <span class="d">Local multimodal AI workbench for the Mac. Chat, vision, transcription, and image tools — all on 127.0.0.1.</span></span>
+        <span class="tags">Python · React</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+
+      <a class="row reveal" href="#/pingloop" data-project="pingloop">
+        <span class="thumb"><img src="assets/pingloop-icon.svg" alt="" loading="lazy"></span>
+        <span class="who"><span class="t"><span class="dot" style="background:var(--ping)"></span>PingLoop</span>
+        <span class="d">Consent-first live location sharing for friends and family. Ping codes, geofences, and SOS.</span></span>
+        <span class="tags">Kotlin · FastAPI</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+
+      <a class="row reveal" href="#/focus-overlay" data-project="focus-overlay">
+        <span class="thumb"><img src="assets/focus-icon.svg" alt="" loading="lazy"></span>
+        <span class="who"><span class="t"><span class="dot" style="background:var(--focus)"></span>FocusOverlay</span>
+        <span class="d">macOS menu-bar app that covers blocked apps with a full-screen overlay during focus sessions.</span></span>
+        <span class="tags">Swift · macOS</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+      </a>
+    </section>
+
+    <section class="shots" aria-labelledby="shots-h">
+      <h2 id="shots-h" class="reveal">How they look</h2>
+      <p class="lede reveal">Real screens, straight from the repos.</p>
+      <div class="grid">
+        <div class="reveal wide">
+          <a class="shot" href="#/mangaflow" data-project="mangaflow"><img src="assets/mangaflow.webp" alt="MangaFlow — Standard, Lite and Liquid editions" loading="lazy"><span class="glare" aria-hidden="true"></span></a>
+          <p class="cap"><b>MangaFlow</b><span>Standard · Lite · Liquid</span></p>
+        </div>
+        <div class="reveal">
+          <a class="shot" href="#/tsuki" data-project="tsuki"><img class="ar21" src="assets/tsuki.webp" alt="Tsuki — home and theme studio" loading="lazy"><span class="glare" aria-hidden="true"></span></a>
+          <p class="cap"><b>Tsuki</b><span>Home · Theme Studio</span></p>
+        </div>
+        <div class="reveal">
+          <a class="shot" href="#/model-studio" data-project="model-studio"><img src="assets/model-studio.webp" alt="Model Studio — workspace" loading="lazy"><span class="glare" aria-hidden="true"></span></a>
+          <p class="cap"><b>Model Studio</b><span>Workspace</span></p>
+        </div>
+        <div class="reveal wide">
+          <a class="shot" href="#/papervault" data-project="papervault"><img class="ar21" src="assets/papervault.webp" alt="PaperVault India — live search result" loading="lazy"><span class="glare" aria-hidden="true"></span></a>
+          <p class="cap"><b>PaperVault India</b><span>Live search probe</span></p>
+        </div>
+      </div>
+    </section>
+
+    <p class="also reveal">Also on the profile: <a href="https://github.com/Bhavya-Goswami/artifact-3d" target="_blank" rel="noopener">Three.js artifacts</a>, <a href="https://github.com/Bhavya-Goswami/hand-tracking" target="_blank" rel="noopener">hand-tracking experiments</a>, <a href="https://github.com/Bhavya-Goswami/liquid-glass-gallery" target="_blank" rel="noopener">liquid-glass UI demos</a>, <a href="https://github.com/Bhavya-Goswami/multi-audio" target="_blank" rel="noopener">a multi-output audio app for the Mac</a>, <a href="https://github.com/Bhavya-Goswami/documentary-studio" target="_blank" rel="noopener">video/documentary pipelines</a>, and small automations. <a href="https://github.com/Bhavya-Goswami" target="_blank" rel="noopener">Everything on GitHub</a>.</p>
+  </main>
+
+  <footer>
+    <span class="foot-note">© 2026 Bhavya Goswami · India · Kotlin / Python / TypeScript / Swift</span>
+    <button class="hbtn copy-btn" id="copyBtn" type="button">Copy profile link</button>
+    <a class="hbtn" href="https://github.com/Bhavya-Goswami" target="_blank" rel="noopener">GitHub ↗</a>
+  </footer>
+</div>
+
+<!-- Project detail page: populated by JS, reached when a picture grows into it. -->
+<section class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="" tabindex="-1">
+  <div class="dwrap">
+    <div class="dtop">
+      <button class="hbtn" id="dBack" type="button">← All work</button>
+      <span class="dtags" id="dTags"></span>
+      <a class="hbtn" id="dGitHub" href="#" target="_blank" rel="noopener">View on GitHub
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </div>
+    <div class="dhero" id="dHero">
+      <img id="dImg" alt="">
+      <div class="dtile" id="dTile" hidden><span id="dInit">P</span><img id="dTileImg" alt="" hidden></div>
+    </div>
+    <h3 class="dtitle"><span class="dot" id="dDot"></span><span id="dTitle"></span></h3>
+    <p class="dtagline" id="dTagline"></p>
+    <div class="dcols">
+      <div>
+        <p id="dDesc"></p>
+        <h4>What it does</h4>
+        <ul class="dfeat" id="dFeat"></ul>
+      </div>
+      <aside aria-label="Project details">
+        <dl class="dspecs" id="dSpecs"></dl>
+      </aside>
+    </div>
+    <section class="dgal" id="dGal" aria-label="Screenshots" hidden>
+      <h4>Screenshots</h4>
+      <div class="dgal-row" id="dGalRow"></div>
+    </section>
+    <nav class="dprevnext" aria-label="More projects">
+      <button class="hbtn dnavbtn" id="dPrev" type="button">← <span></span></button>
+      <button class="hbtn dnavbtn" id="dNext" type="button"><span></span> →</button>
+    </nav>
+  </div>
+</section>
+
+<!-- Full-size screenshot viewer, opened from a detail page gallery. -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+  <button class="lb-btn lb-close" id="lbClose" type="button">Close ✕</button>
+  <button class="lb-btn" id="lbPrev" type="button" aria-label="Previous screenshot">←</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-btn" id="lbNext" type="button" aria-label="Next screenshot">→</button>
+</div>
+
+<script>
+  document.documentElement.classList.add("js");
+
+  // Live India Standard Time clock in the header.
+  const clockEl = document.getElementById("clock");
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const tickClock = () => { clockEl.textContent = fmt.format(new Date()); };
+  tickClock(); setInterval(tickClock, 1000);
+
+  // Split the headline into words (keeping the <em> intact) for the staggered entrance.
+  let wordDelay = 0;
+  const wrapWords = (node) => {
+    [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+          const s = document.createElement("span");
+          s.className = "w"; s.style.setProperty("--d", `${wordDelay}ms`); wordDelay += 45;
+          s.textContent = part; frag.appendChild(s);
+        });
+        node.replaceChild(frag, n);
+      } else if (n.nodeType === 1) wrapWords(n);
+    });
+  };
+  wrapWords(document.querySelector("h1"));
+
+  // Mouse-only micro-interactions: cursor spotlight, card tilt, magnetic pills.
+  // Skipped on touch and for reduced-motion users so nothing fights scrolling.
+  const finePointer = matchMedia("(pointer:fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (finePointer) {
+    // Rows: spotlight follows the cursor (small thumbnails stay still — no tilt on them).
+    document.querySelectorAll(".row").forEach((row, i) => {
+      row.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = row.getBoundingClientRect();
+        row.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        row.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+      row.addEventListener("mouseenter", () => window.__ruidoHover?.(i * 0.35 - 0.9));
+    });
+
+    // Screenshot cards: gentle tilt plus a glare that tracks the pointer.
+    document.querySelectorAll(".shot").forEach((shot) => {
+      shot.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = shot.getBoundingClientRect();
+        shot.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        shot.style.setProperty("--my", `${e.clientY - r.top}px`);
+        shot.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        shot.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        const rx = ((e.clientY - r.top) / r.height - 0.5) * -5;
+        const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
+        shot.style.transform = `perspective(950px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+      shot.addEventListener("pointerleave", () => { shot.style.transform = ""; shot.style.removeProperty("--px"); shot.style.removeProperty("--py"); });
+      shot.addEventListener("mouseenter", () => window.__ruidoHover?.(-2));
+    });
+
+    // Pills drift a fraction of the way toward the cursor, then settle back.
+    document.querySelectorAll(".hbtn").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.22;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.28;
+        btn.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+      });
+      btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
+      btn.addEventListener("mouseenter", () => window.__ruidoHover?.(2));
+    });
+
+  }
+
+  // Press sound on the way down for any link or button (mouse only; touch scrolls instead).
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.target.closest?.("a,button")) {
+      window.__ruidoPlay?.("tap", { emphasis: "subtle" });
+    }
+  });
+
+  // Reveal each block once as it enters the viewport; work rows stagger, then the delay clears.
+  document.querySelectorAll(".row").forEach((el, i) => { el.style.transitionDelay = `${i * 70}ms`; });
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) {
+      e.target.classList.add("in"); io.unobserve(e.target);
+      setTimeout(() => { e.target.style.transitionDelay = ""; }, 1200);
+    }
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  // Project detail data: one entry per project, shown when its picture grows into the page.
+  const PROJECTS = {
+    mangaflow: {
+      name: "MangaFlow", accent: "var(--mangaflow)", img: "assets/mangaflow.webp", tags: "Kotlin · Android", gallery: [["assets/gallery/manga-1.webp","Library"], ["assets/gallery/manga-2.webp","Title detail"], ["assets/gallery/manga-3.webp","Downloads"], ["assets/gallery/manga-4.webp","Liquid edition — library"], ["assets/gallery/manga-5.webp","Liquid edition — download queue"], ["assets/gallery/manga-6.webp","Lite edition (AMOLED) — library"], ["assets/gallery/manga-7.webp","History"], ["assets/gallery/manga-8.webp","Settings"]],
+      url: "https://github.com/Bhavya-Goswami/mangaflow-android",
+      tagline: "A native Android manga reader that runs entirely on platform Views.",
+      desc: "One codebase, four installable editions: Standard, Lite (AMOLED), Mihon (extension hosting), and Liquid glass. No Compose and no AndroidX in the core — just Kotlin, platform Views, and a hand-written motion system.",
+      features: [
+        "Library, history, bookmarks, read sets, a reading log and streaks — with JSON export and import.",
+        "Paged reader (RTL, LTR, vertical, zoom, tap zones) plus a webtoon strip reader.",
+        "Sequential download queue with resume and retry.",
+        "On-device scraping across ~960 sources, throttled per domain.",
+        "Mihon extension hosting with SHA-256 trust checks, and settings sharing between editions."
+      ],
+      specs: [["Stack", "Kotlin · Android Views · Gradle flavours"], ["Size", "~21,500 lines of Kotlin"], ["Status", "Four editions, actively built"], ["Tests", "None yet — honest gap"]]
+    },
+    tsuki: {
+      name: "Tsuki", accent: "var(--tsuki)", img: "assets/tsuki.webp", tags: "Expo · TypeScript", gallery: [["assets/gallery/tsuki-1.webp","Home"], ["assets/gallery/tsuki-2.webp","Theme Studio"], ["assets/gallery/tsuki-3.webp","Browse"], ["assets/gallery/tsuki-4.webp","My List"], ["assets/gallery/tsuki-5.webp","Downloads"], ["assets/gallery/tsuki-6.webp","Settings"]],
+      url: "https://github.com/Bhavya-Goswami/tsuki",
+      tagline: "Anime streaming for Android and iOS, built with Expo and React Native.",
+      desc: "AniList and MAL metadata, playback resolved fully on-device, offline downloads, and a Theme Studio for restyling the whole app. A native Kotlin download module handles large downloads in the background.",
+      features: [
+        "Home, search, lists, and episode pages with AniList + MAL metadata.",
+        "Subtitles, skip intro/outro, auto-next, and resume where you left off.",
+        "Segmented offline downloads with resume and 429 backoff.",
+        "Local watch stats — what you watched, and for how long.",
+        "Theme Studio to restyle the app live."
+      ],
+      specs: [["Stack", "Expo · React Native · TypeScript"], ["Size", "~16,300 lines of TypeScript"], ["Tests", "102 passing across 7 files"], ["Status", "All routes implemented"]]
+    },
+    papervault: {
+      name: "PaperVault India", accent: "var(--paper)", img: "assets/papervault.webp", tags: "Python · FastAPI",
+      url: "https://github.com/Bhavya-Goswami/papervault-india",
+      tagline: "Previous-year exam papers from official board sites, found at query time.",
+      desc: "A FastAPI backend that checks a local database first, then discovers papers live from official board sites — CBSE, CISCE, GSEB, and NTA. Nothing is faked: every result carries an honest verification state.",
+      features: [
+        "Live crawlers for four official board sites, run concurrently with timeouts.",
+        "A verification ladder: discovered → reachable → validated → verified_official.",
+        "PDF validation with text extraction and scanned-page flags.",
+        "An SSRF-safe HTTP client: allowlist, robots.txt, per-host delays, size caps.",
+        "Dedupe, ranking, pagination, and a TTL cache."
+      ],
+      specs: [["Stack", "Python · FastAPI · SQLAlchemy"], ["Size", "~2,500 lines of Python"], ["Tests", "28 passing"], ["Status", "Complete for its stated scope"]]
+    },
+    "model-studio": {
+      name: "Model Studio", accent: "var(--model)", img: "assets/model-studio.webp", tags: "Python · React",
+      url: "https://github.com/Bhavya-Goswami/model-studio",
+      tagline: "A local-first multimodal AI workbench for this Mac. Everything on 127.0.0.1.",
+      desc: "A FastAPI server plus a React UI that acts as an agent over local models: chat, image generation, transcription, vision, OCR, background removal, text-to-speech, and more — spawned on demand and nothing leaves the machine.",
+      features: [
+        "Discovers local GGUF models and manages llama.cpp servers with idle reaping.",
+        "Eleven agent tools: transcribe, describe, detect, cut out, compare, speak, and more.",
+        "Whisper transcription, CLIP vision, YOLO detection, and RapidOCR.",
+        "Image generation and TTS (Caramel-2 / Pocket-TTS) wired into the same agent loop.",
+        "Local-only hardening: trusted hosts, origin checks, upload caps."
+      ],
+      specs: [["Stack", "Python · FastAPI · React · llama.cpp"], ["Size", "~14,000 lines (Python + React)"], ["Status", "Working build, runs locally"], ["Tests", "None automated yet"]]
+    },
+    pingloop: {
+      name: "PingLoop", accent: "var(--ping)", init: "P", tileImg: "assets/pingloop-icon.svg", tags: "Kotlin · FastAPI",
+      url: "https://github.com/Bhavya-Goswami/pingloop",
+      tagline: "Consent-first live location sharing for friends and family.",
+      desc: "An Android app plus a self-hosted FastAPI backend. No accounts: you onboard with a name, get a personal ping code, and connect with a friend's code. Location only flows inside your circle.",
+      features: [
+        "Live OpenStreetMap view with member battery level and fix age.",
+        "Foreground GPS service at 15-second / 10-metre intervals.",
+        "Server-side geofences: arrivals and departures, debounced.",
+        "SOS broadcast to your whole circle.",
+        "Circle chat, kept deliberately simple."
+      ],
+      specs: [["Stack", "Kotlin · Compose · FastAPI · SQLite"], ["Size", "~2,900 lines"], ["Tests", "37 backend tests passing"], ["Status", "Working end to end"]]
+    },
+    "focus-overlay": {
+      name: "FocusOverlay", accent: "var(--focus)", init: "F", tileImg: "assets/focus-icon.svg", tags: "Swift · macOS",
+      url: "https://github.com/Bhavya-Goswami/focus-blocker",
+      tagline: "A macOS menu-bar app that covers distracting apps while you focus.",
+      desc: "Pick apps to block; whenever one comes to the front, a full-screen overlay with a pomodoro countdown covers it. It needs no Accessibility or Screen Recording permission — just activation notifications and its own windows.",
+      features: [
+        "Searchable block list with bulk block and unblock.",
+        "One overlay window per screen, rebuilt when displays change.",
+        "Built-in pomodoro timer on the overlay.",
+        "Quit the blocked app or jump back to the previous app, right from the overlay."
+      ],
+      specs: [["Stack", "Swift · AppKit · SwiftUI · macOS 14+"], ["Size", "9 Swift files · ~1,246 lines"], ["Status", "Small and complete"], ["Tests", "None yet"]]
+    }
+  };
+  const ORDER = Object.keys(PROJECTS);
+  const detail = document.getElementById("detail");
+  const app = document.getElementById("app");
+  const dImg = document.getElementById("dImg");
+  const dTile = document.getElementById("dTile");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let currentId = null, currentSource = null, returnFocus = null;
+
+  // Fill the detail layer with one project's content.
+  function populateDetail(id) {
+    const p = PROJECTS[id];
+    detail.style.setProperty("--accent", p.accent);
+    detail.setAttribute("aria-label", p.name);
+    document.getElementById("dTitle").textContent = p.name;
+    document.getElementById("dDot").style.background = p.accent;
+    document.getElementById("dTagline").textContent = p.tagline;
+    document.getElementById("dDesc").textContent = p.desc;
+    document.getElementById("dTags").textContent = p.tags;
+    document.getElementById("dGitHub").href = p.url;
+    document.title = `${p.name} — Bhavya Goswami`;
+    const tileImg = document.getElementById("dTileImg");
+    if (p.img) {
+      dTile.hidden = true; dImg.hidden = false; tileImg.hidden = true; dImg.style.transform = "";
+      dImg.src = p.img; dImg.alt = `${p.name} — screenshot`;
+    } else {
+      dImg.hidden = true; dTile.hidden = false;
+      const init = document.getElementById("dInit");
+      if (p.tileImg) { tileImg.src = p.tileImg; tileImg.alt = `${p.name} — app icon`; tileImg.hidden = false; init.hidden = true; }
+      else { tileImg.hidden = true; init.hidden = false; init.textContent = p.init; }
+    }
+    const gal = document.getElementById("dGal"), galRow = document.getElementById("dGalRow");
+    if (p.gallery?.length) {
+      gal.hidden = false;
+      galRow.innerHTML = p.gallery.map(([src, label], i) =>
+        `<button class="dgal-item" type="button" data-i="${i}" style="--gi:${i}" aria-label="View ${label} screenshot"><img draggable="false" src="${src}" alt="${p.name} — ${label}" loading="lazy"></button>`).join("");
+    } else { gal.hidden = true; galRow.innerHTML = ""; }
+    document.getElementById("dFeat").innerHTML = p.features.map((f) => `<li>${f}</li>`).join("");
+    document.getElementById("dSpecs").innerHTML =
+      p.specs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    const i = ORDER.indexOf(id);
+    document.querySelector("#dPrev span").textContent = PROJECTS[ORDER[(i - 1 + ORDER.length) % ORDER.length]].name;
+    document.querySelector("#dNext span").textContent = PROJECTS[ORDER[(i + 1) % ORDER.length]].name;
+  }
+
+  let transToken = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const FLIP_EASE = "cubic-bezier(.76,0,.24,1)";
+
+  // Cover-fit geometry: how an image of iw x ih fills a cw x ch box, centred.
+  function coverGeom(cw, ch, iw, ih) {
+    const s = Math.max(cw / iw, ch / ih);
+    const width = iw * s, height = ih * s;
+    return { width, height, left: (cw - width) / 2, top: (ch - height) / 2 };
+  }
+
+  // Morph a clone of the picture from its on-screen rect into the hero rect.
+  // The outer window animates rect/radius/shadow while the inner image counter-animates
+  // its cover geometry, so the picture itself glides like a camera move instead of sliding.
+  function flipClone(sourceImg, fromRect, toRect, fromRadius, toRadius, duration = 600) {
+    const clone = document.createElement("div");
+    clone.className = "flip-clone";
+    const img = document.createElement("img");
+    img.src = sourceImg.currentSrc || sourceImg.src;
+    img.alt = "";
+    const iw = sourceImg.naturalWidth || 1600, ih = sourceImg.naturalHeight || 800;
+    const c0 = coverGeom(fromRect.width, fromRect.height, iw, ih);
+    const c1 = coverGeom(toRect.width, toRect.height, iw, ih);
+    Object.assign(img.style, { width: `${c0.width}px`, height: `${c0.height}px`, left: `${c0.left}px`, top: `${c0.top}px` });
+    clone.appendChild(img);
+    Object.assign(clone.style, {
+      top: `${fromRect.top}px`, left: `${fromRect.left}px`,
+      width: `${fromRect.width}px`, height: `${fromRect.height}px`, borderRadius: fromRadius
+    });
+    document.body.appendChild(clone);
+    const mid = {
+      top: (fromRect.top + toRect.top) / 2, left: (fromRect.left + toRect.left) / 2,
+      width: (fromRect.width + toRect.width) / 2, height: (fromRect.height + toRect.height) / 2
+    };
+    const anim = clone.animate([
+      { top: `${fromRect.top}px`, left: `${fromRect.left}px`, width: `${fromRect.width}px`, height: `${fromRect.height}px`, borderRadius: fromRadius, boxShadow: "0 0 0 rgba(0,0,0,0)", filter: "brightness(1)" },
+      { top: `${mid.top}px`, left: `${mid.left}px`, width: `${mid.width}px`, height: `${mid.height}px`, borderRadius: toRadius, offset: 0.45, boxShadow: "0 34px 90px rgba(0,0,0,.6)", filter: "brightness(1.07)" },
+      { top: `${toRect.top}px`, left: `${toRect.left}px`, width: `${toRect.width}px`, height: `${toRect.height}px`, borderRadius: toRadius, boxShadow: "0 0 0 rgba(0,0,0,0)", filter: "brightness(1)" }
+    ], { duration, easing: FLIP_EASE, fill: "forwards" });
+    img.animate([
+      { width: `${c0.width}px`, height: `${c0.height}px`, left: `${c0.left}px`, top: `${c0.top}px` },
+      { width: `${c1.width}px`, height: `${c1.height}px`, left: `${c1.left}px`, top: `${c1.top}px` }
+    ], { duration, easing: FLIP_EASE, fill: "forwards" });
+    anim.onfinish = () => clone.remove();
+    return anim;
+  }
+
+  // Open a project: the picture flies first; the page content arrives only after it lands.
+  async function openProject(id, sourceEl, focusEl) {
+    const p = PROJECTS[id];
+    if (!p) return;
+    if (sourceEl?.closest(".shot")) sourceEl.closest(".shot").style.transform = "";
+    const token = ++transToken;
+    currentId = id; currentSource = sourceEl || null; returnFocus = focusEl || null;
+    populateDetail(id);
+    detail.hidden = false; detail.scrollTop = 0;
+    document.body.classList.add("locked");
+    app.inert = true; app.setAttribute("aria-hidden", "true");
+    history.replaceState(null, "", `#/${id}`);
+    const canFlip = sourceEl && p.img && !reducedMotion;
+    if (!canFlip) {
+      dImg.style.opacity = "";
+      detail.focus({ preventScroll: true });
+      if (!p.img && !reducedMotion) {
+        document.getElementById("dHero").animate(
+          [{ opacity: 0.35, transform: "scale(.985)" }, { opacity: 1, transform: "none" }],
+          { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" });
+      }
+      return;
+    }
+    window.__ruidoPlay?.("open", { emphasis: "subtle" });
+    detail.classList.add("transitioning");
+    dImg.style.opacity = "0";
+    app.style.opacity = "0";
+    const fromRect = sourceEl.getBoundingClientRect();
+    const toRect = dImg.getBoundingClientRect();
+    const anim = flipClone(sourceEl, fromRect, toRect,
+      sourceEl.closest(".row") ? "6px" : "10px", "12px", 600);
+    await anim.finished.catch(() => {});
+    if (token !== transToken) return;
+    dImg.style.opacity = "";
+    detail.classList.remove("transitioning");
+    detail.classList.add("arriving");
+    detail.focus({ preventScroll: true });
+    setTimeout(() => { detail.classList.remove("arriving"); app.style.opacity = ""; }, 1050);
+  }
+
+  // Hide the detail layer and hand the page (and focus) back.
+  function finishClose() {
+    detail.hidden = true;
+    document.body.classList.remove("locked");
+    app.inert = false; app.removeAttribute("aria-hidden");
+    dImg.style.opacity = "";
+    detail.classList.remove("transitioning", "arriving", "swap");
+    detail.style.opacity = ""; detail.style.transition = "";
+    app.style.opacity = "";
+    history.replaceState(null, "", location.pathname + location.search);
+    document.title = "Bhavya Goswami — builds things end to end";
+    currentId = null; currentSource = null;
+    returnFocus?.focus?.({ preventScroll: true });
+  }
+
+  // Close a project: text leaves first, then the picture shrinks home as the page fades out.
+  async function closeProject() {
+    if (detail.hidden) return;
+    const token = ++transToken;
+    document.querySelectorAll(".flip-clone").forEach((c) => { c.getAnimations().forEach((a) => a.cancel()); c.remove(); });
+    window.__ruidoPlay?.("close", { emphasis: "subtle" });
+    const p = PROJECTS[currentId];
+    const canFlip = currentSource && p?.img && !reducedMotion && document.contains(currentSource);
+    detail.classList.add("transitioning");
+    if (!canFlip) { await wait(190); if (token === transToken) finishClose(); return; }
+    const fromRect = dImg.getBoundingClientRect();
+    const toRect = currentSource.getBoundingClientRect();
+    const anim = flipClone(dImg, fromRect, toRect, "12px",
+      currentSource.closest(".row") ? "6px" : "10px", 560);
+    dImg.style.opacity = "0";
+    app.style.opacity = "";
+    await wait(90);
+    if (token !== transToken) return;
+    detail.style.transition = "opacity .34s ease"; detail.style.opacity = "0";
+    await anim.finished.catch(() => {});
+    if (token !== transToken) return;
+    finishClose();
+  }
+
+  // Swap projects directionally: old page exits one way, new page enters from the other.
+  let swapBusy = false;
+  async function swapProject(id, dir = 1) {
+    if (swapBusy) return;
+    swapBusy = true;
+    setTimeout(() => { swapBusy = false; }, 600);
+    window.__ruidoPlay?.("select", { emphasis: "subtle", pitch: dir > 0 ? 1 : -1 });
+    if (!lightbox.hidden) closeLightbox(true);
+    const wrap = detail.querySelector(".dwrap");
+    wrap.getAnimations().forEach((a) => a.cancel());
+    const apply = () => {
+      currentId = id; currentSource = null; returnFocus = null;
+      populateDetail(id);
+      detail.scrollTop = 0;
+      history.replaceState(null, "", `#/${id}`);
+      detail.classList.add("arriving");
+      setTimeout(() => detail.classList.remove("arriving"), 1050);
+    };
+    if (reducedMotion) { apply(); return; }
+    const outX = dir > 0 ? -28 : 28;
+    const outAnim = wrap.animate(
+      [{ transform: "translateX(0px)", opacity: "1" }, { transform: `translateX(${outX}px)`, opacity: "0" }],
+      { duration: 190, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    await outAnim.finished.catch(() => {});
+    outAnim.cancel();
+    apply();
+    const inAnim = wrap.animate(
+      [{ transform: `translateX(${-outX}px)`, opacity: "0" }, { transform: "translateX(0px)", opacity: "1" }],
+      { duration: 310, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+    inAnim.finished.catch(() => {}).finally(() => inAnim.cancel());
+  }
+
+  // Rows and screenshot cards open their project instead of leaving the page.
+  document.querySelectorAll("[data-project]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      const media = el.querySelector("img");
+      openProject(el.dataset.project, media, el);
+    });
+  });
+  document.getElementById("dBack").addEventListener("click", closeProject);
+  document.getElementById("dPrev").addEventListener("click", () => {
+    const i = ORDER.indexOf(currentId);
+    swapProject(ORDER[(i - 1 + ORDER.length) % ORDER.length], -1);
+  });
+  document.getElementById("dNext").addEventListener("click", () => {
+    const i = ORDER.indexOf(currentId);
+    swapProject(ORDER[(i + 1) % ORDER.length], 1);
+  });
+  // Gentle parallax: the hero image drifts slower than the page as you scroll a project.
+  detail.addEventListener("scroll", () => {
+    if (reducedMotion || dImg.hidden) return;
+    const y = Math.min(detail.scrollTop * 0.12, 36);
+    dImg.style.transform = `translateY(${y.toFixed(1)}px) scale(1.07)`;
+  }, { passive: true });
+
+  // Drag the screenshot strip with the mouse (clicks after a real drag are suppressed).
+  const galRowEl = document.getElementById("dGalRow");
+  let galDrag = null, galSuppress = false;
+  galRowEl.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse") return;
+    galDrag = { x: e.clientX, sl: galRowEl.scrollLeft, moved: false };
+  });
+  galRowEl.addEventListener("pointermove", (e) => {
+    if (!galDrag) return;
+    const dx = e.clientX - galDrag.x;
+    if (Math.abs(dx) > 6) { galDrag.moved = true; galRowEl.classList.add("dragging"); }
+    if (galDrag.moved) galRowEl.scrollLeft = galDrag.sl - dx;
+  });
+  const endGalDrag = () => {
+    if (galDrag?.moved) { galSuppress = true; setTimeout(() => { galSuppress = false; }, 120); }
+    galDrag = null; galRowEl.classList.remove("dragging");
+  };
+  galRowEl.addEventListener("pointerup", endGalDrag);
+  galRowEl.addEventListener("pointercancel", endGalDrag);
+
+  addEventListener("keydown", (e) => {
+    if (!lightbox.hidden) {
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") document.getElementById("lbPrev").click();
+      else if (e.key === "ArrowRight") document.getElementById("lbNext").click();
+      return;
+    }
+    if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !detail.hidden) {
+      if (document.activeElement?.closest?.(".dgal-item")) return;
+      e.preventDefault();
+      (e.key === "ArrowRight" ? document.getElementById("dNext") : document.getElementById("dPrev")).click();
+      return;
+    }
+    if (e.key === "Escape") closeProject();
+  });
+  addEventListener("hashchange", () => {
+    const id = location.hash.replace("#/", "");
+    if (!detail.hidden && !PROJECTS[id]) finishClose();
+    else if (detail.hidden && PROJECTS[id]) openProject(id, null, null);
+    else if (!detail.hidden && PROJECTS[id] && id !== currentId) swapProject(id, ORDER.indexOf(id) > ORDER.indexOf(currentId) ? 1 : -1);
+  });
+  if (PROJECTS[location.hash.replace("#/", "")]) openProject(location.hash.replace("#/", ""), null, null);
+
+
+  // Screenshot lightbox: opened from a detail gallery, arrows/Escape handled here first.
+  const lightbox = document.getElementById("lightbox");
+  let lbList = [], lbIndex = 0, lbReturn = null;
+  function showLb(dir = 0) {
+    const [src, label] = lbList[lbIndex];
+    const img = document.getElementById("lbImg");
+    img.src = src;
+    img.alt = label;
+    document.getElementById("lbCap").textContent = `${label} · ${lbIndex + 1} / ${lbList.length}`;
+    if (dir !== 0 && !reducedMotion) {
+      img.animate(
+        [{ transform: `translateX(${dir > 0 ? 18 : -18}px)`, opacity: "0.35" }, { transform: "none", opacity: "1" }],
+        { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" });
+    }
+  }
+  // The screenshot grows out of its gallery tile into the viewer, and shrinks back on close.
+  async function openLightbox(list, i, trigger) {
+    lbList = list; lbIndex = i; lbReturn = trigger || null;
+    lightbox.hidden = false; lightbox.classList.remove("leaving"); showLb();
+    window.__ruidoPlay?.("open", { emphasis: "subtle" });
+    const srcImg = trigger?.querySelector("img");
+    const target = document.getElementById("lbImg");
+    if (srcImg && !reducedMotion) {
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const toRect = target.getBoundingClientRect();
+      if (toRect.width > 0) {
+        target.style.opacity = "0";
+        const anim = flipClone(srcImg, srcImg.getBoundingClientRect(), toRect, "12px", "12px", 380);
+        document.querySelector(".flip-clone")?.style.setProperty("z-index", "400");
+        anim.finished.catch(() => {}).finally(() => { target.style.opacity = ""; });
+      }
+    }
+    document.getElementById("lbClose").focus({ preventScroll: true });
+  }
+  async function closeLightbox(instant = false) {
+    const target = document.getElementById("lbImg");
+    const srcImg = lbReturn?.querySelector("img");
+    if (instant || reducedMotion || !srcImg || lightbox.hidden) {
+      lightbox.hidden = true; lightbox.classList.remove("leaving"); target.style.opacity = "";
+      lbReturn?.focus?.({ preventScroll: true });
+      return;
+    }
+    const toRect = srcImg.getBoundingClientRect();
+    if (toRect.width === 0) { lightbox.hidden = true; lbReturn?.focus?.({ preventScroll: true }); return; }
+    window.__ruidoPlay?.("close", { emphasis: "subtle" });
+    target.style.opacity = "0";
+    lightbox.classList.add("leaving");
+    const anim = flipClone(target, target.getBoundingClientRect(), toRect, "12px", "12px", 340);
+    document.querySelector(".flip-clone")?.style.setProperty("z-index", "400");
+    await anim.finished.catch(() => {});
+    lightbox.hidden = true; lightbox.classList.remove("leaving"); target.style.opacity = "";
+    lbReturn?.focus?.({ preventScroll: true });
+  }
+  document.getElementById("dGalRow").addEventListener("click", (e) => {
+    if (galSuppress) return;
+    const btn = e.target.closest(".dgal-item"); if (!btn) return;
+    openLightbox(PROJECTS[currentId].gallery, Number(btn.dataset.i), btn);
+  });
+  document.getElementById("lbClose").addEventListener("click", () => closeLightbox());
+  document.getElementById("lbPrev").addEventListener("click", () => { lbIndex = (lbIndex - 1 + lbList.length) % lbList.length; showLb(-1); });
+  document.getElementById("lbNext").addEventListener("click", () => { lbIndex = (lbIndex + 1) % lbList.length; showLb(1); });
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+
+  // Copy the profile URL; plays a subtle success cue once sound is wired.
+  const copyBtn = document.getElementById("copyBtn");
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("https://github.com/Bhavya-Goswami"); } catch { return; }
+    window.__ruidoPlay?.("success", { emphasis: "subtle" });
+    const old = copyBtn.textContent;
+    copyBtn.textContent = "Copied";
+    if (!reducedMotion) copyBtn.animate(
+      [{ transform: "scale(.93)" }, { transform: "scale(1.05)" }, { transform: "scale(1)" }],
+      { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" });
+    setTimeout(() => { copyBtn.textContent = old; }, 1600);
+  });
+</script>
+
+<script type="module">
+  // Interface sound via ruido: wood theme, always on (the page has no mute button by design).
+  // Browsers drop audio before the first gesture, so unlock on the first tap or key press.
+  let api = null;
+  try {
+    api = await import("https://cdn.jsdelivr.net/npm/@anaarsonist/ruido@0.2.8/+esm");
+    const { wood } = await import("https://cdn.jsdelivr.net/npm/@anaarsonist/ruido@0.2.8/themes/+esm");
+    const { tick, click } = await import("https://cdn.jsdelivr.net/npm/@anaarsonist/ruido@0.2.8/layers/+esm");
+    // Wood theme, with two changes. Behaviour: the built-in select/tap fade out the
+    // previous play (retrigger "replace"), which clips fast hover sweeps and rapid
+    // clicks; stacking lets them overlap like real repeated strikes. Character:
+    // select is rebuilt as a watch-crown slider tick (dry, bright, unpitched),
+    // while tap stays wood so a press still feels heavier than a hover.
+    const stackedWood = api.defineTheme({
+      name: "wood-stacked",
+      extends: wood,
+      cues: {
+        select: {
+          gain: 1.5, room: 0.3, retrigger: "stack", minInterval: 0.012,
+          vary: { pitch: 0.02, level: 0.15 },
+          layers: [
+            ...click(3600, { peak: 0.55 }),
+            tick(5200, { q: 1.4, decay: 0.004, peak: 0.3, offset: 0.001 }),
+            tick(2800, { q: 1.2, decay: 0.009, peak: 0.18, offset: 0.008, from: "normal" }),
+          ],
+        },
+        tap: { ...wood.cues.tap, retrigger: "stack", minInterval: 0.012 },
+      },
+    });
+    api.setTheme(stackedWood);
+    api.setEnabled(true);
+    api.setVolume(0.85);
+  } catch { api = null; }
+
+  window.__ruidoPlay = api ? (cue, opts) => api.play(cue, opts) : null;
+  window.__ruidoApi = api; // exposed for tuning and tests in the console
+
+  // Hover ticks are lightly throttled (45ms) so a sweep becomes a soft trail of
+  // overlapping ticks, never a rattle and never a queue that fires after you leave.
+  let lastHover = 0;
+  window.__ruidoHover = (pitch = 0) => {
+    const now = performance.now();
+    if (!api || now - lastHover < 45) return;
+    lastHover = now;
+    api.unlock();
+    api.play("select", { emphasis: "subtle", pitch });
+  };
+
+  // Unlock the audio context inside the first real gesture.
+  const unlockOnce = () => { api?.unlock(); };
+  addEventListener("pointerdown", unlockOnce, { once: true });
+  addEventListener("keydown", unlockOnce, { once: true });
+</script>
+</body>
+</html>
